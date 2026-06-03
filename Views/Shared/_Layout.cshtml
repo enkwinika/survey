@@ -1,0 +1,81 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@(ViewBag.Title != null ? ViewBag.Title + " | Telo - Survey Hub" : "Telo - Survey Hub")</title>
+    
+    <!-- SEO Meta Tags -->
+    <meta name="description" content="@(ViewBag.MetaDescription ?? "Survey Hub by Telo - Create, manage, and analyze surveys with ease. A professional survey platform for data-driven decisions.")">
+    <meta name="keywords" content="survey, feedback, data analysis, telo, survey hub, questionnaires">
+    <meta name="author" content="Telo">
+    <meta name="robots" content="index, follow">
+
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="@Request.Url.AbsoluteUri">
+    <meta property="og:title" content="@(ViewBag.Title ?? "Telo - Survey Hub")">
+    <meta property="og:description" content="@(ViewBag.MetaDescription ?? "Survey Hub by Telo - Create, manage, and analyze surveys with ease.")">
+    <meta property="og:image" content="@Url.Content("~/Content/Images/app_logo.svg")">
+
+    <!-- Twitter -->
+    <meta property="twitter:card" content="summary_large_image">
+    <meta property="twitter:url" content="@Request.Url.AbsoluteUri">
+    <meta property="twitter:title" content="@(ViewBag.Title ?? "Telo - Survey Hub")">
+    <meta property="twitter:description" content="@(ViewBag.MetaDescription ?? "Survey Hub by Telo - Create, manage, and analyze surveys with ease.")">
+    <meta property="twitter:image" content="@Url.Content("~/Content/Images/app_logo.svg")">
+
+    <link rel="icon" type="image/svg+xml" href="~/Content/Images/favicon.svg">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+         .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+
+        @@keyframes floating {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .pulse-slow {
+            animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        .input-focus {
+            transition: all 0.3s ease;
+        }
+
+        .input-focus:focus {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(102, 126, 234, 0.3);
+        }
+
+        .strength-weak {
+            background: linear-gradient(to right, #ef4444 0%, #ef4444 33%, #e5e7eb 33%);
+        }
+        .strength-medium {
+            background: linear-gradient(to right, #f59e0b 0%, #f59e0b 66%, #e5e7eb 66%);
+        }
+        .strength-strong {
+            background: linear-gradient(to right, #10b981 0%, #10b981 100%);
+        }
+    </style>
+</head>
+<body class="gradient-bg min-h-screen">
+ 
+        @RenderBody()
+
+
+</body>
+</html>

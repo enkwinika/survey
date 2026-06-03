@@ -1,0 +1,802 @@
+﻿@{
+    ViewBag.Title = "Analytics";
+    Layout = "~/Views/Shared/_Admin.cshtml";
+}
+
+<style>
+    .gradient-bg {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .card-modern {
+        background: white;
+        border-radius: 1rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+        transition: all 0.3s ease;
+    }
+
+    .card-modern:hover {
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+    }
+
+    .stat-card {
+        background: linear-gradient(135deg, var(--tw-gradient-stops));
+    }
+
+    .card-hover {
+        transition: all 0.3s ease;
+    }
+    
+    .card-hover:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+
+    .progress-bar {
+        transition: width 0.8s ease-in-out;
+    }
+
+    .shine {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .shine::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+        transition: left 0.5s;
+    }
+
+    .shine:hover::before {
+        left: 100%;
+    }
+
+    .response-card {
+        border-left: 4px solid #667eea;
+    }
+
+    .chart-bar {
+        transition: all 0.3s ease;
+    }
+
+    .chart-bar:hover {
+        transform: scaleY(1.05);
+        opacity: 0.8;
+    }
+
+    .pulse-ring {
+        animation: pulse-ring 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    }
+    
+    @@keyframes pulse-ring {
+        0%, 100% {
+            opacity: 1;
+        }
+        50% {
+            opacity: 0.5;
+        }
+    }
+
+    @@keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in {
+        animation: fadeIn 0.5s ease-out;
+    }
+</style>
+
+<!-- Modern Navigation -->
+<nav class="bg-white shadow-lg border-b-4 border-purple-600">
+    <div class="max-w-8xl mx-auto px-4 py-4">
+        <div class="flex justify-between items-center">
+            <div class="flex items-center gap-4">
+                <button onclick="window.location.href='/Admin/Index'" class="text-purple-600 hover:text-purple-800">
+                    <i class="fas fa-arrow-left fa-2x"></i>
+                </button>
+                <div class="pulse-slow">
+                    <img src="~/Content/Images/app_logo.svg" alt="Logo" class="w-12 h-12">
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-blue-600">
+                        Survey Analytics
+                    </h1>
+                    <p class="text-sm text-gray-600" id="surveyTitle">Loading survey...</p>
+                </div>
+            </div>
+            <div class="flex gap-3">
+                <button 
+                    onclick="exportData()"
+                    class="flex items-center gap-2 px-6 py-3 text-purple-700 bg-purple-50 hover:bg-purple-100 rounded-xl transition-all duration-200 border-2 border-purple-200 font-semibold"
+                >
+                    <i class="fas fa-download"></i>
+                    Export Data
+                </button>
+                @*<button 
+                    id="backBtn"
+                    class="flex items-center gap-2 px-6 py-3 text-gray-700 hover:bg-gray-100 rounded-xl transition-all duration-200 border-2 border-gray-200 font-semibold"
+                >
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Dashboard
+                </button>*@
+            </div>
+        </div>
+    </div>
+</nav>
+
+<!-- Main Content -->
+<div class="max-w-8xl mx-auto p-6">
+    <!-- Statistics Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <!-- Total Recipients -->
+        <div class="stat-card from-blue-500 to-blue-600 rounded-2xl shadow-lg p-6 text-white card-hover shine">
+            <div class="flex justify-between items-start mb-4">
+                <div>
+                    <p class="text-blue-100 text-sm font-medium mb-1">Total Recipients</p>
+                    <h3 class="text-4xl font-bold" id="totalRecipients">0</h3>
+                </div>
+                <div class="bg-white bg-opacity-20 p-3 rounded-xl">
+                    <i class="fas fa-users fa-2x"></i>
+                </div>
+            </div>
+            <div class="flex items-center text-sm">
+                <i class="fas fa-paper-plane mr-1"></i>
+                <span class="font-semibold">Survey sent</span>
+            </div>
+        </div>
+
+        <!-- Total Responses -->
+        <div class="stat-card from-green-500 to-green-600 rounded-2xl shadow-lg p-6 text-white card-hover shine">
+            <div class="flex justify-between items-start mb-4">
+                <div>
+                    <p class="text-green-100 text-sm font-medium mb-1">Total Responses</p>
+                    <h3 class="text-4xl font-bold" id="totalResponses">0</h3>
+                </div>
+                <div class="bg-white bg-opacity-20 p-3 rounded-xl pulse-ring">
+                    <i class="fas fa-check-circle fa-2x"></i>
+                </div>
+            </div>
+            <div class="flex items-center text-sm">
+                <i class="fas fa-clipboard-check mr-1"></i>
+                <span class="font-semibold">Completed</span>
+            </div>
+        </div>
+
+        <!-- Completion Rate -->
+        <div class="stat-card from-purple-500 to-purple-600 rounded-2xl shadow-lg p-6 text-white card-hover shine">
+            <div class="flex justify-between items-start mb-4">
+                <div>
+                    <p class="text-purple-100 text-sm font-medium mb-1">Completion Rate</p>
+                    <h3 class="text-4xl font-bold"><span id="completionRate">0</span>%</h3>
+                </div>
+                <div class="bg-white bg-opacity-20 p-3 rounded-xl">
+                    <i class="fas fa-percentage fa-2x"></i>
+                </div>
+            </div>
+            <div class="flex items-center text-sm">
+                <i class="fas fa-chart-pie mr-1"></i>
+                <span class="font-semibold">Response rate</span>
+            </div>
+        </div>
+
+        <!-- Pending -->
+        <div class="stat-card from-red-500 to-red-600 rounded-2xl shadow-lg p-6 text-white card-hover shine">
+            <div class="flex justify-between items-start mb-4">
+                <div>
+                    <p class="text-red-100 text-sm font-medium mb-1">Pending</p>
+                    <h3 class="text-4xl font-bold" id="pendingCount">0</h3>
+                </div>
+                <div class="bg-white bg-opacity-20 p-3 rounded-xl">
+                    <i class="fas fa-clock fa-2x"></i>
+                </div>
+            </div>
+            <div class="flex items-center text-sm">
+                <i class="fas fa-hourglass-half mr-1"></i>
+                <span class="font-semibold">Awaiting response</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Survey Info Card -->
+    <div class="card-modern p-6 mb-8">
+        <div class="flex items-center justify-between flex-wrap gap-4">
+            <div class="flex items-center gap-4">
+                <div class="bg-gradient-to-r from-purple-500 to-blue-500 p-3 rounded-lg">
+                    <i class="fas fa-info-circle text-white text-xl"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-gray-800 text-lg" id="surveyTitleFull">Survey Title</h3>
+                    <p class="text-sm text-gray-600" id="surveyDescription">Survey description</p>
+                </div>
+            </div>
+            <div class="flex gap-4 text-sm">
+                <div class="bg-green-50 px-4 py-2 rounded-lg border-2 border-green-200">
+                    <p class="text-gray-600 mb-1">Valid From</p>
+                    <p class="font-bold text-green-700" id="validFrom">-</p>
+                </div>
+                <div class="bg-red-50 px-4 py-2 rounded-lg border-2 border-red-200">
+                    <p class="text-gray-600 mb-1">Valid To</p>
+                    <p class="font-bold text-red-700" id="validTo">-</p>
+                </div>
+                <div class="bg-blue-50 px-4 py-2 rounded-lg border-2 border-blue-200">
+                    <p class="text-gray-600 mb-1">Questions</p>
+                    <p class="font-bold text-blue-700" id="totalQuestions">0</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading State -->
+    <div id="loadingState" class="text-center py-12">
+        <div class="inline-block p-6 bg-gradient-to-br from-purple-100 to-blue-100 rounded-full mb-4">
+            <i class="fas fa-spinner fa-spin fa-4x text-purple-600"></i>
+        </div>
+        <h3 class="text-xl font-bold text-gray-800 mb-2">Loading Analytics...</h3>
+        <p class="text-gray-600">Please wait while we fetch the data</p>
+    </div>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="hidden text-center py-12">
+        <div class="inline-block p-6 bg-gradient-to-br from-purple-100 to-blue-100 rounded-full mb-4">
+            <i class="fas fa-inbox fa-4x text-purple-600"></i>
+        </div>
+        <h3 class="text-xl font-bold text-gray-800 mb-2">No Responses Yet</h3>
+        <p class="text-gray-600 mb-6">This survey hasn't received any responses yet. Share it with recipients to start collecting data.</p>
+        <button 
+            id="manageRecipientsBtn"
+            class="inline-flex items-center gap-2 bg-gradient-to-r from-purple-600 to-blue-600 text-white px-8 py-3 rounded-xl hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200 font-semibold"
+        >
+            <i class="fas fa-share"></i>
+            Manage Recipients
+        </button>
+    </div>
+
+    <!-- Tab Navigation for Analytics Views -->
+    <div id="analyticsTabsContainer" class="hidden bg-white rounded-2xl shadow-lg p-6 mb-8">
+        <div class="flex flex-wrap gap-2 mb-6 border-b border-gray-200 pb-4">
+            <button 
+                onclick="switchAnalyticsView('summary')" 
+                id="tabSummary"
+                class="analytics-tab-button px-6 py-2 rounded-lg font-semibold transition-all bg-gradient-to-r from-purple-600 to-blue-600 text-white"
+            >
+                <i class="fas fa-chart-bar mr-2"></i>Summary Analytics
+            </button>
+            <button 
+                onclick="switchAnalyticsView('individual')" 
+                id="tabIndividual"
+                class="analytics-tab-button px-6 py-2 rounded-lg font-semibold text-gray-600 hover:bg-purple-50 hover:text-purple-600 transition-all"
+            >
+                <i class="fas fa-users mr-2"></i>Individual Responses
+            </button>
+        </div>
+    </div>
+
+    <!-- Questions Analytics Summary -->
+    <div id="analyticsContainer" class="hidden space-y-8">
+        <!-- Questions will be loaded here -->
+    </div>
+
+    <!-- Individual Recipient Responses -->
+    <div id="individualResponsesContainer" class="hidden space-y-6">
+        <!-- Individual responses will be loaded here -->
+    </div>
+</div>
+
+<script>
+    let surveyId = null;
+    let surveyData = null;
+    let responsesData = [];
+    let currentAnalyticsView = 'summary';
+
+    // Get survey ID from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    surveyId = urlParams.get('surveyId');
+
+    document.addEventListener('DOMContentLoaded', function() {
+        if (surveyId) {
+            loadAnalytics();
+        } else {
+            alert('No survey ID provided');
+            window.location.href = '/Admin/Index';
+        }
+    });
+
+    function loadAnalytics() {
+        // Load survey details
+        fetch(`/Admin/GetSurveyById?id=${surveyId}`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                surveyData = data.survey;
+                displaySurveyInfo();
+                loadResponses();
+            } else {
+                alert('Failed to load survey');
+                window.location.href = '/Admin/Index';
+            }
+        })
+        .catch(error => {
+            console.error('Error loading survey:', error);
+            alert('Failed to load survey data');
+        });
+    }
+
+    function displaySurveyInfo() {
+        document.getElementById('surveyTitle').textContent = surveyData.title;
+        document.getElementById('surveyTitleFull').textContent = surveyData.title;
+        document.getElementById('surveyDescription').textContent = surveyData.description || 'No description';
+        document.getElementById('validFrom').textContent = formatDate(surveyData.validFrom);
+        document.getElementById('validTo').textContent = formatDate(surveyData.validTo);
+        document.getElementById('totalQuestions').textContent = surveyData.questions?.length || 0;
+    }
+
+    function loadResponses() {
+        // Load ALL recipients with their responses
+        fetch(`/Admin/GetSurveyResponses?surveyId=${surveyId}`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            console.log('Response data:', data);
+            if (data.success) {
+                responsesData = data.responses || [];
+                displayStatistics();
+                displayAnalytics();
+            } else {
+                displayStatistics();
+                displayAnalytics();
+            }
+        })
+        .catch(error => {
+            console.error('Error loading responses:', error);
+            displayStatistics();
+            displayAnalytics();
+        });
+    }
+
+    function displayStatistics() {
+        // Count completed responses
+        const completedResponses = responsesData.filter(r => r.completed).length;
+        const totalRecipients = responsesData.length;
+        const completionRate = totalRecipients > 0 ? Math.round((completedResponses / totalRecipients) * 100) : 0;
+        const pending = totalRecipients - completedResponses;
+
+        document.getElementById('totalRecipients').textContent = totalRecipients;
+        document.getElementById('totalResponses').textContent = completedResponses;
+        document.getElementById('completionRate').textContent = completionRate;
+        document.getElementById('pendingCount').textContent = pending;
+
+        // Animate numbers
+        animateNumber('totalRecipients', totalRecipients);
+        animateNumber('totalResponses', completedResponses);
+        animateNumber('completionRate', completionRate);
+        animateNumber('pendingCount', pending);
+    }
+
+    function animateNumber(elementId, targetValue) {
+        const element = document.getElementById(elementId);
+        let currentValue = 0;
+        const increment = targetValue / 30;
+        const interval = setInterval(() => {
+            currentValue += increment;
+            if (currentValue >= targetValue) {
+                element.textContent = targetValue;
+                clearInterval(interval);
+            } else {
+                element.textContent = Math.floor(currentValue);
+            }
+        }, 30);
+    }
+
+    function displayAnalytics() {
+        document.getElementById('loadingState').classList.add('hidden');
+
+        if (responsesData.length === 0) {
+            document.getElementById('emptyState').classList.remove('hidden');
+            document.getElementById('manageRecipientsBtn').onclick = function() {
+                window.location.href = `/Admin/Recipients?surveyId=${surveyId}`;
+            };
+            return;
+        }
+
+        // Show tabs
+        document.getElementById('analyticsTabsContainer').classList.remove('hidden');
+        
+        // Display based on current view
+        switchAnalyticsView(currentAnalyticsView);
+    }
+
+    function switchAnalyticsView(view) {
+        currentAnalyticsView = view;
+        
+        // Update tab styles
+        document.querySelectorAll('.analytics-tab-button').forEach(btn => {
+            btn.classList.remove('bg-gradient-to-r', 'from-purple-600', 'to-blue-600', 'text-white');
+            btn.classList.add('text-gray-600');
+        });
+        
+        if (view === 'summary') {
+            document.getElementById('tabSummary').classList.add('bg-gradient-to-r', 'from-purple-600', 'to-blue-600', 'text-white');
+            document.getElementById('tabSummary').classList.remove('text-gray-600');
+            document.getElementById('analyticsContainer').classList.remove('hidden');
+            document.getElementById('individualResponsesContainer').classList.add('hidden');
+            displaySummaryAnalytics();
+        } else {
+            document.getElementById('tabIndividual').classList.add('bg-gradient-to-r', 'from-purple-600', 'to-blue-600', 'text-white');
+            document.getElementById('tabIndividual').classList.remove('text-gray-600');
+            document.getElementById('analyticsContainer').classList.add('hidden');
+            document.getElementById('individualResponsesContainer').classList.remove('hidden');
+            displayIndividualResponses();
+        }
+    }
+
+    function displaySummaryAnalytics() {
+        const container = document.getElementById('analyticsContainer');
+        container.innerHTML = '';
+
+        surveyData.questions.forEach((question, index) => {
+            const questionCard = createQuestionAnalytics(question, index);
+            container.appendChild(questionCard);
+        });
+    }
+
+    function displayIndividualResponses() {
+        const container = document.getElementById('individualResponsesContainer');
+        container.innerHTML = '';
+
+        // Show all recipients (completed and pending)
+        responsesData.forEach((response, idx) => {
+            const card = createIndividualResponseCard(response, idx);
+            container.appendChild(card);
+        });
+    }
+
+    function createIndividualResponseCard(response, index) {
+        const card = document.createElement('div');
+        card.className = 'card-modern p-8 fade-in';
+        
+        const submittedDate = response.submittedAt ? 
+            new Date(response.submittedAt).toLocaleString() : 'Not completed';
+        
+        // Status badge based on completion
+        const statusBadge = response.completed ? 
+            `<div class="bg-green-100 text-green-800 px-4 py-2 rounded-lg border-2 border-green-200">
+                <i class="fas fa-check-circle mr-1"></i>
+                <span class="font-semibold">Completed</span>
+            </div>` :
+            response.sentAt ?
+            `<div class="bg-orange-100 text-orange-800 px-4 py-2 rounded-lg border-2 border-orange-200">
+                <i class="fas fa-paper-plane mr-1"></i>
+                <span class="font-semibold">Sent</span>
+            </div>` :
+            `<div class="bg-gray-100 text-gray-800 px-4 py-2 rounded-lg border-2 border-gray-200">
+                <i class="fas fa-clock mr-1"></i>
+                <span class="font-semibold">Pending</span>
+            </div>`;
+        
+        // Only show questions if completed
+        let questionsHtml = '';
+        
+        if (response.completed && response.answers && Object.keys(response.answers).length > 0) {
+            questionsHtml = '<div class="space-y-6 mt-6">';
+            
+            surveyData.questions.forEach((question, qIdx) => {
+                const answer = response.answers[question.id];
+                const typeIcons = {
+                    text: 'fa-keyboard',
+                    date: 'fa-calendar',
+                    yesno: 'fa-check-circle',
+                    selection: 'fa-list-ul'
+                };
+                
+                const icon = typeIcons[question.type] || 'fa-question';
+                
+                questionsHtml += `
+                    <div class="bg-gradient-to-r from-gray-50 to-gray-100 rounded-lg p-4 border-l-4 border-purple-500">
+                        <div class="flex items-start gap-3">
+                            <div class="bg-gradient-to-r from-purple-500 to-blue-500 text-white w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm flex-shrink-0 mt-1">
+                                ${qIdx + 1}
+                            </div>
+                            <div class="flex-1">
+                                <p class="font-semibold text-gray-800 mb-2">
+                                    <i class="fas ${icon} text-purple-600 mr-2"></i>${escapeHtml(question.text)}
+                                </p>
+                                <div class="bg-white rounded-lg p-3 border-2 border-gray-200">
+                                    ${answer ? `
+                                        <p class="text-gray-800 font-medium">
+                                            ${question.type === 'date' ? formatDate(answer) : escapeHtml(String(answer))}
+                                        </p>
+                                    ` : `
+                                        <p class="text-gray-400 italic">No answer provided</p>
+                                    `}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            questionsHtml += '</div>';
+        } else if (!response.completed) {
+            questionsHtml = `
+                <div class="bg-yellow-50 border-l-4 border-yellow-500 p-4 mt-6 rounded-lg">
+                    <div class="flex items-center gap-3">
+                        <i class="fas fa-info-circle text-yellow-600 text-2xl"></i>
+                        <div>
+                            <p class="font-semibold text-yellow-800">
+                                ${response.sentAt ? 'Survey sent but not completed yet' : 'Survey not sent yet'}
+                            </p>
+                            <p class="text-sm text-yellow-700 mt-1">
+                                ${response.sentAt ? `Sent on: ${new Date(response.sentAt).toLocaleString()}` : 'This recipient is pending'}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+        
+        card.innerHTML = `
+            <div class="flex items-center justify-between mb-6 pb-4 border-b-2 border-gray-200">
+                <div class="flex items-center gap-4">
+                    <div class="bg-gradient-to-r from-purple-500 to-blue-500 text-white w-14 h-14 rounded-xl flex items-center justify-center font-bold text-xl shadow-lg">
+                        ${index + 1}
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-bold text-gray-800">${escapeHtml(response.name || 'Unknown')}</h3>
+                        <p class="text-sm text-gray-600">
+                            <i class="fas fa-envelope mr-1"></i>${escapeHtml(response.email || 'N/A')}
+                        </p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    ${statusBadge}
+                    <p class="text-xs text-gray-500 mt-2">
+                        <i class="fas fa-clock mr-1"></i>${submittedDate}
+                    </p>
+                </div>
+            </div>
+            ${questionsHtml}
+        `;
+        
+        return card;
+    }
+
+    function createQuestionAnalytics(question, index) {
+        const card = document.createElement('div');
+        card.className = 'card-modern p-8 fade-in';
+        
+        // Collect answers only from COMPLETED responses
+        const completedResponses = responsesData.filter(r => r.completed);
+        const answers = completedResponses
+            .map(r => r.answers[question.id])
+            .filter(a => a !== undefined && a !== null && a !== '');
+
+        const typeIcons = {
+            text: { icon: 'fa-keyboard', color: 'from-blue-500 to-blue-600' },
+            date: { icon: 'fa-calendar', color: 'from-green-500 to-green-600' },
+            yesno: { icon: 'fa-check-circle', color: 'from-purple-500 to-purple-600' },
+            selection: { icon: 'fa-list-ul', color: 'from-orange-500 to-orange-600' }
+        };
+
+        const typeInfo = typeIcons[question.type] || typeIcons.text;
+
+        card.innerHTML = `
+            <div class="flex items-center gap-4 mb-6">
+                <div class="bg-gradient-to-r ${typeInfo.color} text-white w-14 h-14 rounded-xl flex items-center justify-center font-bold text-xl shadow-lg">
+                    ${index + 1}
+                </div>
+                <div class="flex-1">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-1">${question.text}</h3>
+                    <div class="flex items-center gap-4 text-sm">
+                        <span class="text-gray-600">
+                            <i class="fas ${typeInfo.icon} text-purple-600 mr-1"></i>
+                            ${getQuestionTypeLabel(question.type)}
+                        </span>
+                        <span class="text-gray-600">
+                            <i class="fas fa-reply text-green-600 mr-1"></i>
+                            ${answers.length} responses
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div id="analytics-${question.id}">
+                ${renderQuestionAnalytics(question, answers)}
+            </div>
+        `;
+
+        return card;
+    }
+
+    function renderQuestionAnalytics(question, answers) {
+        if (question.type === 'text') {
+            return renderTextAnalytics(answers);
+        } else if (question.type === 'date') {
+            return renderDateAnalytics(answers);
+        } else if (question.type === 'yesno' || question.type === 'selection') {
+            return renderChoiceAnalytics(answers, question);
+        }
+        return '<p class="text-gray-500">No data available</p>';
+    }
+
+    function renderTextAnalytics(answers) {
+        if (answers.length === 0) {
+            return '<p class="text-gray-500 italic">No responses yet</p>';
+        }
+
+        let html = '<div class="space-y-3 max-h-96 overflow-y-auto">';
+        answers.forEach((answer, idx) => {
+            html += `
+                <div class="response-card bg-gradient-to-r from-blue-50 to-purple-50 p-4 rounded-lg">
+                    <div class="flex items-start gap-3">
+                        <div class="bg-gradient-to-r from-blue-500 to-purple-500 text-white w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm flex-shrink-0">
+                            ${idx + 1}
+                        </div>
+                        <p class="text-gray-800 flex-1">${escapeHtml(answer)}</p>
+                    </div>
+                </div>
+            `;
+        });
+        html += '</div>';
+        return html;
+    }
+
+    function renderDateAnalytics(answers) {
+        if (answers.length === 0) {
+            return '<p class="text-gray-500 italic">No responses yet</p>';
+        }
+
+        let html = '<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">';
+        answers.forEach((answer, idx) => {
+            html += `
+                <div class="bg-gradient-to-r from-green-50 to-blue-50 p-4 rounded-lg border-2 border-green-200">
+                    <div class="flex items-center gap-2">
+                        <i class="fas fa-calendar-day text-green-600"></i>
+                        <p class="font-semibold text-gray-800">${formatDate(answer)}</p>
+                    </div>
+                </div>
+            `;
+        });
+        html += '</div>';
+        return html;
+    }
+
+    function renderChoiceAnalytics(answers, question) {
+        if (answers.length === 0) {
+            return '<p class="text-gray-500 italic">No responses yet</p>';
+        }
+
+        // Count occurrences
+        const counts = {};
+        answers.forEach(answer => {
+            counts[answer] = (counts[answer] || 0) + 1;
+        });
+
+        // Sort by count descending
+        const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+        const maxCount = sorted[0][1];
+
+        let html = '<div class="space-y-4">';
+        sorted.forEach(([option, count], idx) => {
+            const percentage = Math.round((count / answers.length) * 100);
+            const barWidth = (count / maxCount) * 100;
+
+            const colors = [
+                'from-purple-500 to-blue-500',
+                'from-green-500 to-teal-500',
+                'from-orange-500 to-red-500',
+                'from-pink-500 to-purple-500',
+                'from-yellow-500 to-orange-500'
+            ];
+            const color = colors[idx % colors.length];
+
+            html += `
+                <div class="bg-gray-50 rounded-xl p-4">
+                    <div class="flex justify-between items-center mb-2">
+                        <div class="flex items-center gap-3 flex-1">
+                            <div class="bg-gradient-to-r ${color} text-white w-10 h-10 rounded-lg flex items-center justify-center font-bold shadow-md">
+                                ${String.fromCharCode(65 + idx)}
+                            </div>
+                            <span class="font-semibold text-gray-800">${escapeHtml(option)}</span>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-2xl font-bold text-gray-800">${count}</p>
+                            <p class="text-xs text-gray-600">${percentage}%</p>
+                        </div>
+                    </div>
+                    <div class="w-full bg-gray-200 rounded-full h-4 overflow-hidden">
+                        <div 
+                            class="progress-bar h-4 rounded-full bg-gradient-to-r ${color} chart-bar" 
+                            style="width: ${barWidth}%"
+                        ></div>
+                    </div>
+                </div>
+            `;
+        });
+        html += '</div>';
+        return html;
+    }
+
+    function getQuestionTypeLabel(type) {
+        const labels = {
+            text: 'Text Input',
+            date: 'Date',
+            yesno: 'Yes/No',
+            selection: 'Multiple Choice'
+        };
+        return labels[type] || type;
+    }
+
+    function formatDate(dateString) {
+        return new Date(dateString).toLocaleDateString('en-US', { 
+            year: 'numeric', 
+            month: 'short', 
+            day: 'numeric' 
+        });
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function exportData() {
+        // Export only completed responses
+        const completedResponses = responsesData.filter(r => r.completed);
+        
+        if (completedResponses.length === 0) {
+            alert('No completed responses to export');
+            return;
+        }
+
+        // Create CSV content
+        let csv = 'Survey: ' + surveyData.title + '\n';
+        csv += 'Total Recipients: ' + responsesData.length + '\n';
+        csv += 'Completed Responses: ' + completedResponses.length + '\n';
+        csv += 'Generated: ' + new Date().toLocaleString() + '\n\n';
+
+        // Add headers
+        csv += 'Response #,Recipient Name,Recipient Email,';
+        surveyData.questions.forEach(q => {
+            csv += '"' + q.text.replace(/"/g, '""') + '",';
+        });
+        csv += 'Submitted At\n';
+
+        // Add data
+        completedResponses.forEach((response, idx) => {
+            csv += (idx + 1) + ',';
+            csv += '"' + (response.name || '').replace(/"/g, '""') + '",';
+            csv += '"' + (response.email || '').replace(/"/g, '""') + '",';
+            surveyData.questions.forEach(q => {
+                const answer = response.answers[q.id] || '';
+                csv += '"' + String(answer).replace(/"/g, '""') + '",';
+            });
+            csv += '"' + (response.submittedAt || '') + '"\n';
+        });
+
+        // Download
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'survey-analytics-' + surveyId + '-' + Date.now() + '.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.URL.revokeObjectURL(url);
+    }
+</script>

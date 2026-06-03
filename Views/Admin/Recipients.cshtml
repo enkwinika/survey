@@ -1,0 +1,495 @@
+﻿@model survey.Models.RecipientViewModel
+@{
+    ViewBag.Title = "Manage Recipients";
+    Layout = "~/Views/Shared/_Admin.cshtml";
+}
+@Html.AntiForgeryToken()
+
+<nav class="bg-white shadow-lg border-b-4 border-purple-600">
+    <div class="max-w-8xl mx-auto px-4 py-4">
+        <div class="flex justify-between items-center">
+            <div class="flex items-center gap-4">
+                <button onclick="window.location.href='/Admin/Index'" class="text-purple-600 hover:text-purple-800">
+                    <i class="fas fa-arrow-left fa-2x"></i>
+                </button>
+                <div class="bg-gradient-to-r from-purple-600 to-blue-600 p-3 rounded-xl">
+                    <i class="fas fa-users fa-2x text-white"></i>
+                </div>
+                <div>
+                    <h1 class="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-blue-600">
+                        Manage Recipients
+                    </h1>
+                    <p class="text-sm text-gray-600" id="surveyTitleDisplay">Loading...</p>
+                </div>
+            </div>
+            <div class="flex gap-3">
+                <button 
+                    id="addRecipientsBtn"
+                    class="flex items-center gap-2 bg-gradient-to-r from-green-500 to-green-600 text-white px-6 py-3 rounded-xl hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200 font-semibold"
+                >
+                    <i class="fas fa-user-plus"></i>
+                    Add Recipients
+                </button>
+                <button 
+                    id="sendAllBtn"
+                    class="flex items-center gap-2 bg-gradient-to-r from-blue-500 to-blue-600 text-white px-6 py-3 rounded-xl hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200 font-semibold"
+                >
+                    <i class="fas fa-paper-plane"></i>
+                    Send to All Pending
+                </button>
+            </div>
+        </div>
+    </div>
+</nav>
+
+<div class="max-w-8xl mx-auto p-6">
+    <!-- Statistics -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+        <div class="bg-gradient-to-r from-blue-500 to-blue-600 rounded-2xl shadow-lg p-6 text-white">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-blue-100 text-sm mb-1">Total Recipients</p>
+                    <h3 class="text-4xl font-bold" id="totalRecipients">0</h3>
+                </div>
+                <i class="fas fa-users fa-2x opacity-50"></i>
+            </div>
+        </div>
+        <div class="bg-gradient-to-r from-green-500 to-green-600 rounded-2xl shadow-lg p-6 text-white">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-green-100 text-sm mb-1">Completed</p>
+                    <h3 class="text-4xl font-bold" id="completedCount">0</h3>
+                </div>
+                <i class="fas fa-check-circle fa-2x opacity-50"></i>
+            </div>
+        </div>
+        <div class="bg-gradient-to-r from-purple-500 to-purple-600 rounded-2xl shadow-lg p-6 text-white">
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-purple-100 text-sm mb-1">Pending</p>
+                    <h3 class="text-4xl font-bold" id="pendingCount">0</h3>
+                </div>
+                <i class="fas fa-clock fa-2x opacity-50"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recipients Table -->
+    <div class="bg-white rounded-2xl shadow-lg p-6">
+        <div class="overflow-x-auto">
+            <table class="w-full">
+                <thead>
+                    <tr class="border-b-2 border-gray-200">
+                        <th class="text-left py-4 px-4 font-bold text-gray-700">Name</th>
+                        <th class="text-left py-4 px-4 font-bold text-gray-700">Email</th>
+                        <th class="text-left py-4 px-4 font-bold text-gray-700">Status</th>
+                        <th class="text-left py-4 px-4 font-bold text-gray-700">Sent Date</th>
+                        <th class="text-left py-4 px-4 font-bold text-gray-700">Completed Date</th>
+                        <th class="text-center py-4 px-4 font-bold text-gray-700">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="recipientsTable">
+                    <!-- Recipients will be loaded here -->
+                </tbody>
+            </table>
+        </div>
+        
+        <div id="emptyState" class="text-center py-12 hidden">
+            <i class="fas fa-user-slash fa-4x text-gray-300 mb-4"></i>
+            <h3 class="text-xl font-bold text-gray-800 mb-2">No Recipients Yet</h3>
+            <p class="text-gray-600">Add recipients to start collecting responses</p>
+        </div>
+    </div>
+</div>
+
+<!-- Add Recipients Modal -->
+<div id="addRecipientsModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full mx-4 max-h-[90vh] overflow-y-auto">
+        <div class="p-6 border-b border-gray-200">
+            <div class="flex justify-between items-center">
+                <h2 class="text-2xl font-bold text-gray-800">
+                    <i class="fas fa-user-plus text-purple-600 mr-2"></i>
+                    Add Recipients
+                </h2>
+                <button onclick="closeModal()" class="text-gray-400 hover:text-gray-600">
+                    <i class="fas fa-times fa-2x"></i>
+                </button>
+            </div>
+        </div>
+        
+        <div class="p-6">
+            <div class="mb-4">
+                <label class="block text-sm font-bold text-gray-700 mb-2">
+                    Add recipients manually (one per line)
+                </label>
+                <textarea 
+                    id="recipientsTextarea"
+                    class="w-full px-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-purple-200 focus:border-purple-500 transition-all outline-none resize-none"
+                    rows="10"
+                    placeholder="Enter email addresses, one per line&#10;Example:&#10;john@example.com&#10;jane@example.com, Jane Doe&#10;bob@example.com, Bob Smith"
+                ></textarea>
+                <p class="text-sm text-gray-500 mt-2">
+                    <i class="fas fa-info-circle"></i>
+                    Format: email or email, name
+                </p>
+            </div>
+            
+            <div class="flex gap-3">
+                <button 
+                    onclick="closeModal()"
+                    class="flex-1 px-6 py-3 border-2 border-gray-200 text-gray-700 rounded-xl hover:bg-gray-50 transition-all font-semibold"
+                >
+                    Cancel
+                </button>
+                <button 
+                    onclick="saveRecipients()"
+                    id="saveRecipientsBtn"
+                    class="flex-1 px-6 py-3 bg-gradient-to-r from-purple-600 to-blue-600 text-white rounded-xl hover:shadow-lg transition-all font-semibold"
+                >
+                    <i class="fas fa-save mr-2"></i>
+                    Save Recipients
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const surveyId = @Model.SurveyId;
+    let recipients = [];
+
+    document.addEventListener('DOMContentLoaded', loadRecipients);
+
+    function loadRecipients() {
+        fetch(`/Admin/GetRecipients?surveyId=${surveyId}`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('surveyTitleDisplay').textContent = data.survey.title;
+                    recipients = data.recipients;
+                    updateStatistics();
+                    displayRecipients();
+                }
+            })
+            .catch(error => console.error('Error:', error));
+    }
+
+    function updateStatistics() {
+        const total = recipients.length;
+        const completed = recipients.filter(r => r.completed).length;
+        const pending = total - completed;
+
+        document.getElementById('totalRecipients').textContent = total;
+        document.getElementById('completedCount').textContent = completed;
+        document.getElementById('pendingCount').textContent = pending;
+    }
+
+    function displayRecipients() {
+        const tbody = document.getElementById('recipientsTable');
+        const emptyState = document.getElementById('emptyState');
+
+        if (recipients.length === 0) {
+            tbody.innerHTML = '';
+            emptyState.classList.remove('hidden');
+            return;
+        }
+
+        emptyState.classList.add('hidden');
+        tbody.innerHTML = recipients.map(r => `
+            <tr class="border-b border-gray-100 hover:bg-gray-50">
+                <td class="py-4 px-4">${r.name || '-'}</td>
+                <td class="py-4 px-4">${r.email}</td>
+                <td class="py-4 px-4">
+                    <span class="px-3 py-1 rounded-full text-xs font-semibold ${getStatusColor(r)}">
+                        ${r.status}
+                    </span>
+                </td>
+                <td class="py-4 px-4">${r.sent_at ? formatDate(r.sent_at) : '-'}</td>
+                <td class="py-4 px-4">${r.completed_at ? formatDate(r.completed_at) : '-'}</td>
+                <td class="py-4 px-4 text-center">
+                    <div class="flex gap-2 justify-center">
+                        ${!r.sent_at && !r.completed ? `
+                            <button 
+                                onclick="sendSurveyLink(${r.id})"
+                                class="text-blue-600 hover:bg-blue-100 px-3 py-2 rounded-lg transition-all"
+                                title="Send Survey Link"
+                            >
+                                <i class="fas fa-paper-plane"></i>
+                            </button>
+                        ` : ''}
+                        ${r.sent_at && !r.completed ? `
+                            <button 
+                                onclick="resendSurveyLink(${r.id})"
+                                class="text-green-600 hover:bg-green-100 px-3 py-2 rounded-lg transition-all"
+                                title="Resend Survey Link"
+                            >
+                                <i class="fas fa-redo"></i>
+                            </button>
+                        ` : ''}
+                        ${!r.completed ? `
+                            <button 
+                                onclick="deleteRecipient(${r.id})"
+                                class="text-red-600 hover:bg-red-100 px-3 py-2 rounded-lg transition-all"
+                                title="Delete Recipient"
+                            >
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        ` : '-'}
+                    </div>
+                </td>
+            </tr>
+        `).join('');
+    }
+
+    function getStatusColor(recipient) {
+        if (recipient.completed) return 'bg-green-100 text-green-700';
+        if (recipient.sent_at) return 'bg-blue-100 text-blue-700';
+        return 'bg-gray-100 text-gray-700';
+    }
+
+    function formatDate(dateString) {
+        if (!dateString) return '-';
+    
+        // Handle .NET JSON date format
+        const regex = /\/Date\((\d+)\)\//;
+        const match = dateString.match(regex);
+    
+        let date;
+        if (match) {
+            const timestamp = parseInt(match[1]);
+            date = new Date(timestamp);
+        } else {
+            date = new Date(dateString);
+        }
+    
+        if (!date || isNaN(date.getTime())) {
+            return '-';
+        }
+    
+        return date.toLocaleDateString('en-US', { 
+            year: 'numeric', 
+            month: 'short', 
+            day: 'numeric' 
+        });
+    }
+
+    document.getElementById('addRecipientsBtn').addEventListener('click', function() {
+        document.getElementById('addRecipientsModal').classList.remove('hidden');
+    });
+
+    function closeModal() {
+        document.getElementById('addRecipientsModal').classList.add('hidden');
+        document.getElementById('recipientsTextarea').value = '';
+    }
+
+    function validateEmail(email) {
+        const emailRegex = /^[^\s@@]+@@[^\s@@]+\.[^\s@@]+$/;
+        return emailRegex.test(email);
+    }
+
+    function saveRecipients() {
+        const text = document.getElementById('recipientsTextarea').value.trim();
+        
+        if (!text) {
+            alert('Please enter at least one email address');
+            return;
+        }
+
+        const lines = text.split('\n').filter(line => line.trim());
+        const recipientList = [];
+
+        for (const line of lines) {
+            const parts = line.split(',').map(p => p.trim());
+            const email = parts[0];
+            const name = parts[1] || null;
+
+            if (email && validateEmail(email)) {
+                recipientList.push({ Email: email, Name: name });
+            } else if (email) {
+                alert(`Invalid email format: ${email}`);
+                return;
+            }
+        }
+
+        if (recipientList.length === 0) {
+            alert('No valid email addresses found');
+            return;
+        }
+
+        // Disable button to prevent double submission
+        const saveBtn = document.getElementById('saveRecipientsBtn');
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Saving...';
+
+        const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+        // Send to server
+        fetch('/Admin/AddRecipients', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': token
+            },
+            body: JSON.stringify({
+                SurveyId: surveyId,
+                Recipients: recipientList
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(`Successfully added ${recipientList.length} recipient(s)`);
+                closeModal();
+                loadRecipients(); // Reload the list
+            } else {
+                alert('Error: ' + (data.message || 'Failed to add recipients'));
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while saving recipients');
+        })
+        .finally(() => {
+            // Re-enable button
+            saveBtn.disabled = false;
+            saveBtn.innerHTML = '<i class="fas fa-save mr-2"></i>Save Recipients';
+        });
+    }
+
+    function deleteRecipient(recipientId) {
+        if (!confirm('Are you sure you want to delete this recipient?')) {
+            return;
+        }
+
+        const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+        fetch('/Admin/DeleteRecipient', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': token
+            },
+            body: JSON.stringify({
+                RecipientId: recipientId
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                loadRecipients(); // Reload the list
+            } else {
+                alert('Error: ' + (data.message || 'Failed to delete recipient'));
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while deleting the recipient');
+        });
+    }
+
+    function sendSurveyLink(recipientId) {
+        const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+        fetch('/Admin/SendSurveyLink', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': token
+            },
+            body: JSON.stringify({
+                RecipientId: recipientId
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Survey link sent successfully!');
+                loadRecipients(); // Reload to update status
+            } else {
+                alert('Error: ' + (data.message || 'Failed to send survey link'));
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while sending the survey link');
+        });
+    }
+
+    function resendSurveyLink(recipientId) {
+        const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+        fetch('/Admin/ResendSurveyLink', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': token
+            },
+            body: JSON.stringify({
+                RecipientId: recipientId
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert('Survey link resent successfully!');
+                loadRecipients(); // Reload to update status
+            } else {
+                alert('Error: ' + (data.message || 'Failed to resend survey link'));
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while resending the survey link');
+        });
+    }
+
+    function sendToAllPending() {
+        const pendingRecipients = recipients.filter(r => !r.sent_at && !r.completed);
+        
+        if (pendingRecipients.length === 0) {
+            alert('No pending recipients to send to');
+            return;
+        }
+
+        if (!confirm(`Send survey links to ${pendingRecipients.length} pending recipient(s)?`)) {
+            return;
+        }
+
+        const sendAllBtn = document.getElementById('sendAllBtn');
+        sendAllBtn.disabled = true;
+        sendAllBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Sending...';
+
+        const token = document.querySelector('input[name="__RequestVerificationToken"]').value;
+
+        fetch('/Admin/SendToAllPending', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'RequestVerificationToken': token
+            },
+            body: JSON.stringify({
+                SurveyId: surveyId
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                alert(`Successfully sent survey links to ${data.sentCount || pendingRecipients.length} recipient(s)`);
+                loadRecipients(); // Reload to update status
+            } else {
+                alert('Error: ' + (data.message || 'Failed to send survey links'));
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while sending survey links');
+        })
+        .finally(() => {
+            sendAllBtn.disabled = false;
+            sendAllBtn.innerHTML = '<i class="fas fa-paper-plane mr-2"></i>Send to All Pending';
+        });
+    }
+
+    // Add event listener for Send All button
+    document.getElementById('sendAllBtn').addEventListener('click', sendToAllPending);
+</script>

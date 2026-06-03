@@ -1,0 +1,528 @@
+﻿@{
+    ViewBag.Title = "Create Account";
+    ViewBag.MetaDescription = "Join Survey Hub - Create a free account and start building professional surveys in minutes.";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="absolute inset-0 overflow-hidden pointer-events-none">
+    <div class="absolute top-20 left-10 w-72 h-72 bg-purple-300 rounded-full mix-blend-multiply filter blur-xl opacity-30 floating"></div>
+    <div class="absolute top-40 right-10 w-72 h-72 bg-blue-300 rounded-full mix-blend-multiply filter blur-xl opacity-30 floating" style="animation-delay: 2s;"></div>
+    <div class="absolute -bottom-8 left-20 w-72 h-72 bg-pink-300 rounded-full mix-blend-multiply filter blur-xl opacity-30 floating" style="animation-delay: 4s;"></div>
+</div>
+
+<div class="min-h-screen flex items-center justify-center p-4 py-12 relative z-10">
+    <div class="glass-effect rounded-2xl shadow-2xl p-8 w-full max-w-md transform hover:scale-105 transition-transform duration-300">
+        <!-- Logo/Icon -->
+        <div class="flex justify-center mb-6">
+            <div class="pulse-slow">
+                <img src="~/Content/Images/app_logo.svg" alt="Logo" class="w-20 h-20">
+            </div>
+        </div>
+        
+        <!-- Title -->
+        <h1 class="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-blue-600 mb-2 text-center">
+            Create Account
+        </h1>
+        <p class="text-center text-gray-600 mb-8 text-sm">Join us and start creating amazing surveys</p>
+        
+        <!-- Registration Form -->
+        <div class="space-y-4">
+            <!-- First Name -->
+            <div class="relative">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">First Name</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="fas fa-user text-gray-400"></i>
+                    </div>
+                    <input 
+                        type="text" 
+                        id="firstname" 
+                        name="firstname"
+                        class="input-focus w-full pl-10 pr-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-purple-200 focus:border-purple-500 transition-all outline-none"
+                        placeholder="John"
+                    />
+                </div>
+            </div>
+
+            <!-- Last Name -->
+            <div class="relative">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Last Name</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="fas fa-user text-gray-400"></i>
+                    </div>
+                    <input 
+                        type="text" 
+                        id="lastname" 
+                        name="lastname"
+                        class="input-focus w-full pl-10 pr-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-purple-200 focus:border-purple-500 transition-all outline-none"
+                        placeholder="Doe"
+                    />
+                </div>
+            </div>
+            
+            <!-- Email -->
+            <div class="relative">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Email Address</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="fas fa-envelope text-gray-400"></i>
+                    </div>
+                    <input 
+                        type="email" 
+                        id="email" 
+                        name="email"
+                        class="input-focus w-full pl-10 pr-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-purple-200 focus:border-purple-500 transition-all outline-none"
+                        placeholder="your@email.com"
+                    />
+                </div>
+            </div>
+
+            <!-- Phone -->
+            <div class="relative">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Phone Number</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="fas fa-phone text-gray-400"></i>
+                    </div>
+                    <input 
+                        type="tel" 
+                        id="phone" 
+                        name="phone"
+                        class="input-focus w-full pl-10 pr-4 py-3 border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-purple-200 focus:border-purple-500 transition-all outline-none"
+                        placeholder="0123456789"
+                    />
+                </div>
+            </div>
+            
+            <!-- Password -->
+            <div class="relative">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Password</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="fas fa-lock text-gray-400"></i>
+                    </div>
+                    <input 
+                        type="password" 
+                        id="password" 
+                        name="password"
+                        class="input-focus w-full pl-10 pr-12 py-3 border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-purple-200 focus:border-purple-500 transition-all outline-none"
+                        placeholder="Create a strong password"
+                        oninput="checkPasswordStrength()"
+                    />
+                    <button 
+                        type="button"
+                        onclick="togglePassword('password')"
+                        class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
+                    >
+                        <i id="toggleIconPassword" class="fas fa-eye"></i>
+                    </button>
+                </div>
+                <!-- Password Strength Indicator -->
+                <div class="mt-2">
+                    <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
+                        <div id="strengthBar" class="h-full transition-all duration-300"></div>
+                    </div>
+                    <p id="strengthText" class="text-xs mt-1 text-gray-600"></p>
+                </div>
+            </div>
+
+            <!-- Confirm Password -->
+            <div class="relative">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Confirm Password</label>
+                <div class="relative">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="fas fa-lock text-gray-400"></i>
+                    </div>
+                    <input 
+                        type="password" 
+                        id="confirmPassword" 
+                        name="confirmPassword"
+                        class="input-focus w-full pl-10 pr-12 py-3 border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-purple-200 focus:border-purple-500 transition-all outline-none"
+                        placeholder="Re-enter your password"
+                    />
+                    <button 
+                        type="button"
+                        onclick="togglePassword('confirmPassword')"
+                        class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600"
+                    >
+                        <i id="toggleIconConfirmPassword" class="fas fa-eye"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Terms and Conditions -->
+            <div class="flex items-start">
+                <input 
+                    type="checkbox" 
+                    id="tnc"
+                    class="w-4 h-4 mt-1 text-purple-600 border-gray-300 rounded focus:ring-purple-500"
+                >
+                <label for="tnc" class="ml-2 text-sm text-gray-600">
+                    I agree to the 
+                    <a href="#" class="text-purple-600 hover:text-purple-700 font-semibold">Terms and Conditions</a> 
+                    and 
+                    <a href="#" class="text-purple-600 hover:text-purple-700 font-semibold">Privacy Policy</a>
+                </label>
+            </div>
+
+            <!-- Error/Success Message -->
+            <div id="errorMessage" class="hidden bg-red-50 border-l-4 border-red-500 text-red-700 px-4 py-3 rounded-lg">
+                <div class="flex items-center">
+                    <i class="fas fa-exclamation-circle mr-2"></i>
+                    <span id="errorText"></span>
+                </div>
+            </div>
+
+            <div id="successMessage" class="hidden bg-green-50 border-l-4 border-green-500 text-green-700 px-4 py-3 rounded-lg">
+                <div class="flex items-center">
+                    <i class="fas fa-check-circle mr-2"></i>
+                    <span id="successText"></span>
+                </div>
+            </div>
+            
+            <!-- Sign Up Button -->
+            <button 
+                onclick="handleRegistration()"
+                type="button"
+                id="signupBtn"
+                class="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-center gap-2 group"
+            >
+                <span>Create Account</span>
+                <i class="fas fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+            </button>
+
+            <!-- Divider
+            <div class="relative">
+                <div class="absolute inset-0 flex items-center">
+                    <div class="w-full border-t border-gray-300"></div>
+                </div>
+                <div class="relative flex justify-center text-sm">
+                    <span class="px-4 bg-white text-gray-500">Or sign up with</span>
+                </div>
+            </div> -->
+
+            <!-- Social Login Buttons 
+            <div class="grid grid-cols-3 gap-3">
+                <button class="flex justify-center items-center py-2.5 px-4 border-2 border-gray-200 rounded-xl hover:border-purple-500 hover:bg-purple-50 transition-all">
+                    <i class="fab fa-google text-red-500 text-xl"></i>
+                </button>
+                <button class="flex justify-center items-center py-2.5 px-4 border-2 border-gray-200 rounded-xl hover:border-purple-500 hover:bg-purple-50 transition-all">
+                    <i class="fab fa-facebook text-blue-600 text-xl"></i>
+                </button>
+                <button class="flex justify-center items-center py-2.5 px-4 border-2 border-gray-200 rounded-xl hover:border-purple-500 hover:bg-purple-50 transition-all">
+                    <i class="fab fa-github text-gray-800 text-xl"></i>
+                </button>
+            </div>-->
+        </div>
+        
+        <!-- Login Link -->
+        <p class="mt-6 text-center text-sm text-gray-600">
+            Already have an account?
+            <a href="@Url.Action("Index","Home")" class="ml-1 text-purple-600 hover:text-purple-700 font-semibold hover:underline transition">
+                Log In
+            </a>
+        </p>
+
+        <!-- Footer -->
+        <div class="mt-6 pt-6 border-t border-gray-200 text-center">
+            <p class="text-xs text-gray-500">
+                <i class="fas fa-shield-alt mr-1"></i>
+                Your data is protected with 256-bit SSL encryption
+            </p>
+        </div>
+    </div>
+</div>
+
+<!-- Email Verification Modal -->
+<div id="verificationModal" class="hidden fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl p-8 max-w-md w-full shadow-2xl transform transition-all">
+        <div class="text-center">
+            <div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-purple-100 mb-4">
+                <i class="fas fa-envelope-open-text text-purple-600 text-2xl"></i>
+            </div>
+            <h3 class="text-2xl font-bold text-gray-900 mb-2">Verify Your Email</h3>
+            <p class="text-gray-600 mb-6">We've sent a verification code to <strong id="userEmail"></strong></p>
+            
+            <div class="mb-6">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">Enter Verification Code</label>
+                <input 
+                    type="text" 
+                    id="verificationCode" 
+                    maxlength="6"
+                    class="w-full px-4 py-3 text-center text-2xl tracking-widest border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-purple-200 focus:border-purple-500 transition-all outline-none"
+                    placeholder="000000"
+                />
+            </div>
+
+            <div id="verifyError" class="hidden bg-red-50 border-l-4 border-red-500 text-red-700 px-4 py-3 rounded-lg mb-4">
+                <span id="verifyErrorText"></span>
+            </div>
+
+            <button 
+                onclick="verifyEmail()"
+                class="w-full bg-gradient-to-r from-purple-600 to-blue-600 text-white py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all mb-3"
+            >
+                Verify Email
+            </button>
+
+            <button 
+                onclick="resendCode()"
+                class="w-full text-purple-600 hover:text-purple-700 font-semibold py-2"
+            >
+                Resend Code
+            </button>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    let userRegistrationEmail = '';
+
+    function togglePassword(fieldId) {
+        const passwordInput = document.getElementById(fieldId);
+        const toggleIcon = document.getElementById('toggleIcon' + fieldId.charAt(0).toUpperCase() + fieldId.slice(1));
+        
+        if (passwordInput.type === 'password') {
+            passwordInput.type = 'text';
+            toggleIcon.classList.remove('fa-eye');
+            toggleIcon.classList.add('fa-eye-slash');
+        } else {
+            passwordInput.type = 'password';
+            toggleIcon.classList.remove('fa-eye-slash');
+            toggleIcon.classList.add('fa-eye');
+        }
+    }
+
+    function checkPasswordStrength() {
+        const password = document.getElementById('password').value;
+        const strengthBar = document.getElementById('strengthBar');
+        const strengthText = document.getElementById('strengthText');
+        
+        let strength = 0;
+        if (password.length >= 8) strength++;
+        if (password.match(/[a-z]/) && password.match(/[A-Z]/)) strength++;
+        if (password.match(/[0-9]/)) strength++;
+        if (password.match(/[^a-zA-Z0-9]/)) strength++;
+        
+        strengthBar.className = 'h-full transition-all duration-300';
+        
+        if (password.length === 0) {
+            strengthBar.style.width = '0%';
+            strengthText.textContent = '';
+        } else if (strength <= 1) {
+            strengthBar.style.backgroundColor = '#ef4444';
+            strengthBar.style.width = '33%';
+            strengthText.textContent = 'Weak password';
+            strengthText.className = 'text-xs mt-1 text-red-600';
+        } else if (strength <= 3) {
+            strengthBar.style.backgroundColor = '#f59e0b';
+            strengthBar.style.width = '66%';
+            strengthText.textContent = 'Medium password';
+            strengthText.className = 'text-xs mt-1 text-yellow-600';
+        } else {
+            strengthBar.style.backgroundColor = '#10b981';
+            strengthBar.style.width = '100%';
+            strengthText.textContent = 'Strong password';
+            strengthText.className = 'text-xs mt-1 text-green-600';
+        }
+    }
+
+    function showError(message) {
+        const errorDiv = document.getElementById('errorMessage');
+        const errorText = document.getElementById('errorText');
+        const successDiv = document.getElementById('successMessage');
+        
+        successDiv.classList.add('hidden');
+        errorText.textContent = message;
+        errorDiv.classList.remove('hidden');
+        
+        setTimeout(() => {
+            errorDiv.classList.add('hidden');
+        }, 5000);
+    }
+
+    function showSuccess(message) {
+        const successDiv = document.getElementById('successMessage');
+        const successText = document.getElementById('successText');
+        const errorDiv = document.getElementById('errorMessage');
+        
+        errorDiv.classList.add('hidden');
+        successText.textContent = message;
+        successDiv.classList.remove('hidden');
+    }
+
+    function showVerificationModal(email) {
+        userRegistrationEmail = email;
+        document.getElementById('userEmail').textContent = email;
+        document.getElementById('verificationModal').classList.remove('hidden');
+    }
+
+    function handleRegistration() {
+        const firstname = document.getElementById('firstname').value.trim();
+        const lastname = document.getElementById('lastname').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const password = document.getElementById('password').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+        const tnc = document.getElementById('tnc').checked;
+        
+        // Validation
+        if (!firstname || !lastname || !email || !phone || !password || !confirmPassword) {
+            showError('Please fill in all fields');
+            return;
+        }
+
+        if (firstname.length < 2) {
+            showError('First name must be at least 2 characters');
+            return;
+        }
+
+        if (lastname.length < 2) {
+            showError('Last name must be at least 2 characters');
+            return;
+        }
+        
+        if (!email.includes('@@') || !email.includes('.')) {
+            showError('Please enter a valid email address');
+            return;
+        }
+
+        if (password.length < 6) {
+            showError('Password must be at least 6 characters long');
+            return;
+        }
+
+        if (password !== confirmPassword) {
+            showError('Passwords do not match');
+            return;
+        }
+
+        if (!tnc) {
+            showError('Please agree to the Terms and Conditions');
+            return;
+        }
+        
+        // Add loading state to button
+        const signupBtn = document.getElementById('signupBtn');
+        const originalContent = signupBtn.innerHTML;
+        signupBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Creating account...';
+        signupBtn.disabled = true;
+        
+        // Make AJAX call to register endpoint
+        $.ajax({
+            url: '@Url.Action("Register", "Home")',
+            type: 'POST',
+            data: {
+                firstname: firstname,
+                lastname: lastname,
+                email: email,
+                phone: phone,
+                password: password,
+                tnc: tnc
+            },
+            success: function(response) {
+                signupBtn.innerHTML = originalContent;
+                signupBtn.disabled = false;
+                
+                if (response.code === "1") {
+                    showSuccess(response.message);
+                    // Show verification modal
+                    setTimeout(() => {
+                        showVerificationModal(email);
+                    }, 1500);
+                } else {
+                    showError(response.message || 'Registration failed. Please try again.');
+                }
+            },
+            error: function(xhr, status, error) {
+                signupBtn.innerHTML = originalContent;
+                signupBtn.disabled = false;
+                showError('An error occurred. Please try again later.');
+                console.error('Registration error:', error);
+            }
+        });
+    }
+
+    function verifyEmail() {
+        const code = document.getElementById('verificationCode').value.trim();
+        const verifyError = document.getElementById('verifyError');
+        const verifyErrorText = document.getElementById('verifyErrorText');
+        
+        if (!code || code.length !== 6) {
+            verifyErrorText.textContent = 'Please enter a valid 6-digit code';
+            verifyError.classList.remove('hidden');
+            return;
+        }
+
+        verifyError.classList.add('hidden');
+        
+        $.ajax({
+            url: '@Url.Action("VerifyEmailCode", "Home")',
+            type: 'POST',
+            data: {
+                email: userRegistrationEmail,
+                code: code
+            },
+            success: function(response) {
+                if (response.code === "1") {
+                    // Success - redirect to login
+                    document.getElementById('verificationModal').classList.add('hidden');
+                    showSuccess('Email verified successfully! Redirecting to login...');
+                    setTimeout(() => {
+                        window.location.href = '@Url.Action("Index", "Home")';
+                    }, 2000);
+                } else {
+                    verifyErrorText.textContent = response.message || 'Invalid verification code';
+                    verifyError.classList.remove('hidden');
+                }
+            },
+            error: function(xhr, status, error) {
+                verifyErrorText.textContent = 'An error occurred during verification';
+                verifyError.classList.remove('hidden');
+                console.error('Verification error:', error);
+            }
+        });
+    }
+
+    function resendCode() {
+        $.ajax({
+            url: '@Url.Action("ResendCode", "Home")',
+            type: 'POST',
+            data: {
+                email: userRegistrationEmail
+            },
+            success: function(response) {
+                if (response.code === "1") {
+                    alert('Verification code resent successfully!');
+                } else {
+                    alert(response.message || 'Failed to resend code');
+                }
+            },
+            error: function(xhr, status, error) {
+                alert('An error occurred while resending code');
+                console.error('Resend error:', error);
+            }
+        });
+    }
+
+    // Add enter key support
+    document.addEventListener('DOMContentLoaded', function() {
+        const inputs = document.querySelectorAll('input[type="text"], input[type="email"], input[type="tel"], input[type="password"]');
+        inputs.forEach(input => {
+            input.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    handleRegistration();
+                }
+            });
+        });
+
+        // Verification code enter key
+        document.getElementById('verificationCode').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                verifyEmail();
+            }
+        });
+    });
+</script>

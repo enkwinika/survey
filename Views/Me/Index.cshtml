@@ -1,0 +1,426 @@
+﻿@{
+    ViewBag.Title = "Take Survey";
+    Layout = "~/Views/Shared/_Me.cshtml";
+}
+
+<style>
+    .gradient-bg {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .card-modern {
+        background: white;
+        border-radius: 1rem;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.07);
+        transition: all 0.3s ease;
+    }
+
+    .input-modern {
+        transition: all 0.3s ease;
+    }
+    
+    .input-modern:focus {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 25px rgba(102, 126, 234, 0.2);
+    }
+
+    .question-card {
+        position: relative;
+        overflow: hidden;
+    }
+
+    .question-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .progress-indicator {
+        transition: width 0.3s ease;
+    }
+
+    @@keyframes fadeIn {
+        from { opacity: 0; transform: translateY(20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .fade-in {
+        animation: fadeIn 0.5s ease-out;
+    }
+</style>
+
+<!-- Loading State -->
+<div id="loadingState" class="min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100">
+    <div class="text-center">
+        <div class="inline-block p-6 bg-gradient-to-br from-purple-100 to-blue-100 rounded-full mb-4">
+            <i class="fas fa-spinner fa-spin fa-4x text-purple-600"></i>
+        </div>
+        <h3 class="text-xl font-bold text-gray-800 mb-2">Loading Survey...</h3>
+        <p class="text-gray-600">Please wait</p>
+    </div>
+</div>
+
+<!-- Error State -->
+<div id="errorState" class="hidden min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100">
+    <div class="card-modern p-8 max-w-md text-center">
+        <div class="inline-block p-6 bg-gradient-to-br from-red-100 to-red-200 rounded-full mb-4">
+            <i class="fas fa-exclamation-triangle fa-4x text-red-600"></i>
+        </div>
+        <h3 class="text-2xl font-bold text-gray-800 mb-2">Survey Not Available</h3>
+        <p id="errorMessage" class="text-gray-600 mb-4"></p>
+    </div>
+</div>
+
+<!-- Already Completed State -->
+<div id="completedState" class="hidden min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100">
+    <div class="card-modern p-8 max-w-md text-center">
+        <div class="inline-block p-6 bg-gradient-to-br from-green-100 to-green-200 rounded-full mb-4">
+            <i class="fas fa-check-circle fa-4x text-green-600"></i>
+        </div>
+        <h3 class="text-2xl font-bold text-gray-800 mb-2">Already Completed</h3>
+        <p class="text-gray-600 mb-4">You have already submitted your response to this survey. Thank you for your participation!</p>
+        <p class="text-sm text-gray-500">Completed on: <span id="completedDate"></span></p>
+    </div>
+</div>
+
+<!-- Success State -->
+<div id="successState" class="hidden min-h-screen flex items-center justify-center bg-gradient-to-br from-gray-50 to-gray-100">
+    <div class="card-modern p-8 max-w-md text-center">
+        <div class="inline-block p-6 bg-gradient-to-br from-green-100 to-green-200 rounded-full mb-4 animate-bounce">
+            <i class="fas fa-check-circle fa-4x text-green-600"></i>
+        </div>
+        <h3 class="text-2xl font-bold text-gray-800 mb-2">Thank You!</h3>
+        <p class="text-gray-600 mb-4">Your response has been submitted successfully.</p>
+        <p class="text-sm text-gray-500">We appreciate your time and feedback!</p>
+    </div>
+</div>
+
+<!-- Survey Form -->
+<div id="surveyForm" class="hidden min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+    <!-- Header -->
+    <div class="bg-white shadow-lg border-b-4 border-purple-600">
+        <div class="max-w-4xl mx-auto px-4 py-6">
+            <div class="flex items-center gap-4">
+                <div class="bg-gradient-to-r from-purple-600 to-blue-600 p-3 rounded-xl">
+                    <i class="fas fa-clipboard-list fa-2x text-white"></i>
+                </div>
+                <div class="flex-1">
+                    <h1 id="surveyTitle" class="text-2xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-600 to-blue-600"></h1>
+                    <p id="surveyDescription" class="text-sm text-gray-600"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="bg-white shadow-sm">
+        <div class="max-w-4xl mx-auto px-4 py-3">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-sm font-semibold text-gray-700">Progress</span>
+                <span class="text-sm font-semibold text-purple-600">
+                    <span id="answeredCount">0</span> / <span id="totalQuestions">0</span> answered
+                </span>
+            </div>
+            <div class="w-full bg-gray-200 rounded-full h-3 overflow-hidden">
+                <div id="progressBar" class="progress-indicator h-3 rounded-full bg-gradient-to-r from-purple-600 to-blue-600" style="width: 0%"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="max-w-4xl mx-auto p-6">
+        <!-- Survey Info -->
+        <div class="card-modern p-6 mb-6 fade-in">
+            <div class="flex items-center gap-4">
+                <i class="fas fa-info-circle text-purple-600 text-2xl"></i>
+                <div>
+                    <h3 class="font-bold text-gray-800">Survey Information</h3>
+                    <p class="text-sm text-gray-600">
+                        Please answer all required questions marked with <span class="text-red-600 font-bold">*</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Questions Container -->
+        <div id="questionsContainer" class="space-y-6">
+            <!-- Questions will be loaded here dynamically -->
+        </div>
+
+        <!-- Submit Button -->
+        <div class="mt-8 flex justify-center">
+            <button 
+                id="submitBtn"
+                onclick="submitSurvey()"
+                class="flex items-center gap-3 bg-gradient-to-r from-purple-600 to-blue-600 text-white px-12 py-4 rounded-xl font-bold text-lg shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all duration-200"
+            >
+                <i class="fas fa-paper-plane"></i>
+                Submit Survey
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let surveyData = null;
+    let answers = {};
+    let token = null;
+
+    // Get token from URL
+    const urlParams = new URLSearchParams(window.location.search);
+    token = urlParams.get('token');
+
+    document.addEventListener('DOMContentLoaded', function() {
+        if (!token) {
+            showError('Invalid survey link. No token provided.');
+            return;
+        }
+        loadSurvey();
+    });
+
+    function loadSurvey() {
+        fetch(`/Me/GetSurveyByToken?token=${token}`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                if (data.alreadyCompleted) {
+                    showCompleted(data.completedAt);
+                } else {
+                    surveyData = data.survey;
+                    displaySurvey();
+                }
+            } else {
+                showError(data.message || 'Failed to load survey');
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showError('An error occurred while loading the survey');
+        });
+    }
+
+    function displaySurvey() {
+        document.getElementById('loadingState').classList.add('hidden');
+        document.getElementById('surveyForm').classList.remove('hidden');
+
+        document.getElementById('surveyTitle').textContent = surveyData.title;
+        document.getElementById('surveyDescription').textContent = surveyData.description || '';
+        document.getElementById('totalQuestions').textContent = surveyData.questions.length;
+
+        const container = document.getElementById('questionsContainer');
+        container.innerHTML = '';
+
+        surveyData.questions.forEach((question, index) => {
+            const questionCard = createQuestionCard(question, index);
+            container.appendChild(questionCard);
+        });
+
+        updateProgress();
+    }
+
+    function createQuestionCard(question, index) {
+        const card = document.createElement('div');
+        card.className = 'question-card card-modern p-8 pl-10 fade-in';
+        card.style.animationDelay = `${index * 0.1}s`;
+
+        const typeIcons = {
+            text: 'fa-keyboard',
+            date: 'fa-calendar',
+            yesno: 'fa-check-circle',
+            selection: 'fa-list-ul'
+        };
+
+        const icon = typeIcons[question.type] || 'fa-question';
+
+        let inputHtml = '';
+
+        if (question.type === 'text') {
+            inputHtml = `
+                <textarea 
+                    id="answer_${question.id}"
+                    onchange="setAnswer(${question.id}, this.value)"
+                    class="input-modern w-full px-6 py-4 border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-purple-200 focus:border-purple-500 transition-all outline-none resize-none"
+                    rows="3"
+                    placeholder="Type your answer here..."
+                    ${question.required ? 'required' : ''}
+                ></textarea>
+            `;
+        } else if (question.type === 'date') {
+            inputHtml = `
+                <input 
+                    type="date"
+                    id="answer_${question.id}"
+                    onchange="setAnswer(${question.id}, this.value)"
+                    class="input-modern w-full px-6 py-4 border-2 border-gray-200 rounded-xl focus:ring-4 focus:ring-purple-200 focus:border-purple-500 transition-all outline-none"
+                    ${question.required ? 'required' : ''}
+                />
+            `;
+        } else if (question.type === 'yesno') {
+            inputHtml = `
+                <div class="space-y-3">
+                    <label class="flex items-center gap-3 p-4 border-2 border-gray-200 rounded-xl hover:border-purple-500 cursor-pointer transition-all">
+                        <input 
+                            type="radio" 
+                            name="answer_${question.id}"
+                            value="Yes"
+                            onchange="setAnswer(${question.id}, 'Yes')"
+                            class="w-5 h-5 text-purple-600"
+                            ${question.required ? 'required' : ''}
+                        />
+                        <span class="text-gray-800 font-medium">Yes</span>
+                    </label>
+                    <label class="flex items-center gap-3 p-4 border-2 border-gray-200 rounded-xl hover:border-purple-500 cursor-pointer transition-all">
+                        <input 
+                            type="radio" 
+                            name="answer_${question.id}"
+                            value="No"
+                            onchange="setAnswer(${question.id}, 'No')"
+                            class="w-5 h-5 text-purple-600"
+                            ${question.required ? 'required' : ''}
+                        />
+                        <span class="text-gray-800 font-medium">No</span>
+                    </label>
+                </div>
+            `;
+        } else if (question.type === 'selection') {
+            inputHtml = '<div class="space-y-3">';
+            question.options.forEach((option, optIdx) => {
+                inputHtml += `
+                    <label class="flex items-center gap-3 p-4 border-2 border-gray-200 rounded-xl hover:border-purple-500 cursor-pointer transition-all">
+                        <input 
+                            type="radio" 
+                            name="answer_${question.id}"
+                            value="${escapeHtml(option)}"
+                            onchange="setAnswer(${question.id}, '${escapeHtml(option)}')"
+                            class="w-5 h-5 text-purple-600"
+                            ${question.required ? 'required' : ''}
+                        />
+                        <div class="flex items-center gap-3">
+                            <div class="bg-gradient-to-r from-purple-500 to-blue-500 text-white w-8 h-8 rounded-lg flex items-center justify-center font-bold text-sm">
+                                ${String.fromCharCode(65 + optIdx)}
+                            </div>
+                            <span class="text-gray-800 font-medium">${escapeHtml(option)}</span>
+                        </div>
+                    </label>
+                `;
+            });
+            inputHtml += '</div>';
+        }
+
+        card.innerHTML = `
+            <div class="flex items-center gap-4 mb-6">
+                <div class="bg-gradient-to-r from-purple-500 to-blue-500 text-white w-12 h-12 rounded-xl flex items-center justify-center font-bold text-lg shadow-lg">
+                    ${index + 1}
+                </div>
+                <div class="flex-1">
+                    <label class="text-xl font-bold text-gray-800 flex items-center gap-2">
+                        <i class="fas ${icon} text-purple-600"></i>
+                        ${escapeHtml(question.text)}
+                        ${question.required ? '<span class="text-red-600 text-2xl">*</span>' : ''}
+                    </label>
+                </div>
+            </div>
+            ${inputHtml}
+        `;
+
+        return card;
+    }
+
+    function setAnswer(questionId, value) {
+        answers[questionId] = value;
+        updateProgress();
+    }
+
+    function updateProgress() {
+        const answered = Object.keys(answers).filter(key => answers[key] && answers[key].trim() !== '').length;
+        const total = surveyData.questions.length;
+        const percentage = (answered / total) * 100;
+
+        document.getElementById('answeredCount').textContent = answered;
+        document.getElementById('progressBar').style.width = percentage + '%';
+    }
+
+    function submitSurvey() {
+        // Validate required questions
+        const requiredQuestions = surveyData.questions.filter(q => q.required);
+        const missingRequired = [];
+
+        requiredQuestions.forEach(q => {
+            if (!answers[q.id] || answers[q.id].trim() === '') {
+                missingRequired.push(q.text);
+            }
+        });
+
+        if (missingRequired.length > 0) {
+            alert('Please answer all required questions:\n\n' + missingRequired.map((q, i) => `${i + 1}. ${q}`).join('\n'));
+            return;
+        }
+
+        // Disable submit button
+        const submitBtn = document.getElementById('submitBtn');
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Submitting...';
+
+        // Submit survey
+        fetch('/Me/SubmitSurvey', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                token: token,
+                answers: answers
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showSuccess();
+            } else {
+                alert(data.message || 'Failed to submit survey');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-paper-plane mr-2"></i>Submit Survey';
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            alert('An error occurred while submitting the survey');
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fas fa-paper-plane mr-2"></i>Submit Survey';
+        });
+    }
+
+    function showError(message) {
+        document.getElementById('loadingState').classList.add('hidden');
+        document.getElementById('errorState').classList.remove('hidden');
+        document.getElementById('errorMessage').textContent = message;
+    }
+
+    function showCompleted(completedDate) {
+        document.getElementById('loadingState').classList.add('hidden');
+        document.getElementById('completedState').classList.remove('hidden');
+        if (completedDate) {
+            document.getElementById('completedDate').textContent = new Date(completedDate).toLocaleString();
+        }
+    }
+
+    function showSuccess() {
+        document.getElementById('surveyForm').classList.add('hidden');
+        document.getElementById('successState').classList.remove('hidden');
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+</script>
